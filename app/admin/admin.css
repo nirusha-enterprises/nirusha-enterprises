@@ -1,0 +1,61 @@
+/* Admin panel. Compact, calm, same palette as the website. */
+.admin { min-height: 100vh; background: #f6f2ec; color: var(--charcoal); font-size: 14px; line-height: 1.5; }
+.admin h1 { font-family: var(--font-serif); font-size: 26px; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.admin h2 { font-size: 15px; font-weight: 650; }
+
+.a-card { background: #fff; border: 1px solid #e6ddd0; border-radius: 10px; }
+.a-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 0 14px;
+  border: 1px solid #d8cdbd; border-radius: 8px; background: #fff; font-weight: 600; white-space: nowrap;
+  transition: background-color var(--fast), border-color var(--fast), opacity var(--fast);
+}
+.a-btn:hover { background: #faf6ef; border-color: #c4b59f; }
+.a-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.a-btn svg { width: 16px; height: 16px; flex: none; }
+.a-btn.primary { background: var(--charcoal); border-color: var(--charcoal); color: #fff; }
+.a-btn.primary:hover { background: #33302a; }
+.a-btn.gold { background: var(--gold-fill); border-color: #cfa354; }
+.a-btn.gold:hover { filter: brightness(1.04); }
+.a-btn.danger { color: #a3261b; }
+.a-btn.danger.primary { background: #a3261b; border-color: #a3261b; color: #fff; }
+.a-btn.small { min-height: 32px; padding: 0 10px; font-size: 13px; }
+.a-btn.icon { padding: 0; width: 34px; min-height: 34px; }
+.a-btn.ghost { border-color: transparent; background: transparent; }
+.a-btn.ghost:hover { background: rgb(23 22 19 / 0.06); }
+
+.a-input {
+  width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid #d3c7b6; border-radius: 8px; background: #fff; color: inherit;
+  transition: border-color var(--fast), box-shadow var(--fast);
+}
+.a-input:focus, .a-focus:focus-within { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgb(197 161 91 / 0.25); }
+.a-input::placeholder { color: #8b8172; }
+.a-input:disabled, .a-input[readonly] { background: #f5f0e8; color: var(--muted); }
+textarea.a-input { min-height: 84px; resize: vertical; line-height: 1.5; }
+.a-input[aria-invalid="true"] { border-color: #b3392c; }
+.a-label { display: block; margin-bottom: 5px; font-weight: 600; }
+.a-help { margin-top: 5px; color: var(--muted); font-size: 12.5px; }
+.a-error { margin-top: 5px; color: #a3261b; font-size: 13px; font-weight: 500; }
+
+.a-badge { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #eee7dc; color: #5b5246; }
+.a-badge.live { background: #e2f0e2; color: #265c2c; }
+.a-badge.changed { background: #fbeccb; color: #7a5209; }
+.a-badge.draft { background: #e8e6f3; color: #46407c; }
+.a-badge.off { background: #f3e0dc; color: #8b3024; }
+
+.a-switch { appearance: none; position: relative; width: 38px; height: 22px; flex: none; border-radius: 99px; background: #c9bdab; transition: background-color var(--fast); cursor: pointer; }
+.a-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform var(--fast); }
+.a-switch:checked { background: #3d7a45; }
+.a-switch:checked::after { transform: translateX(16px); }
+
+.a-dialog { margin: auto; padding: 0; border: 0; border-radius: 12px; background: #fff; color: inherit; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); box-shadow: 0 30px 80px rgb(0 0 0 / 0.35); overflow: hidden; }
+.a-dialog[open] { display: flex; flex-direction: column; }
+.a-dialog::backdrop { background: rgb(23 20 14 / 0.55); }
+
+.a-checker { background: repeating-conic-gradient(#ebe4d9 0 25%, #f8f4ed 0 50%) 0 0 / 16px 16px; }
+.a-nav a { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 7px; color: #cfc7b9; font-weight: 500; }
+.a-nav a:hover { background: rgb(255 255 255 / 0.07); color: #fff; }
+.a-nav a[aria-current="page"] { background: rgb(231 201 142 / 0.16); color: var(--gold-light); }
+.a-nav svg { width: 16px; height: 16px; flex: none; }
+.a-prose .tiptap { min-height: 140px; padding: 12px 14px; outline: none; }
+.a-skeleton { border-radius: 8px; background: #ebe3d7; animation: a-pulse 1.3s ease-in-out infinite; }
+@keyframes a-pulse { 50% { opacity: 0.5; } }

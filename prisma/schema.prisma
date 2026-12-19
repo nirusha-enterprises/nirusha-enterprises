@@ -1,0 +1,590 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Publishing model
+// Every publishable row keeps its *working copy* in ordinary relational columns
+// and the copy visitors see in `published` (a validated JSON snapshot).
+//   save draft -> columns change, `published` does not, `dirty` = true
+//   publish    -> snapshot of the columns is written to `published`
+//   unpublish  -> `published` = NULL
+// ---------------------------------------------------------------------------
+
+enum BannerPlacement {
+  HERO
+  FINAL_CTA
+  PROMOTIONAL
+  SEASONAL
+  SECTION
+}
+
+enum TextColor {
+  DARK
+  LIGHT
+}
+
+enum TextAlign {
+  LEFT
+  CENTER
+  RIGHT
+}
+
+enum SectionType {
+  HERO
+  TRUST
+  PRODUCTS
+  WHY
+  INDUSTRIES
+  CTA
+  PROMOTIONS
+  TESTIMONIALS
+}
+
+enum NavLocation {
+  HEADER
+  FOOTER_QUICK
+  FOOTER_SUPPORT
+  FOOTER_LEGAL
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  IN_PROGRESS
+  CONVERTED
+  CLOSED
+}
+
+// --- People & access -------------------------------------------------------
+
+model Role {
+  id          String      @id @default(cuid())
+  key         String      @unique
+  name        String
+  description String      @default("")
+  permissions String[]
+  users       AdminUser[]
+}
+
+model AdminUser {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  name         String
+  passwordHash String
+  active       Boolean       @default(true)
+  roleId       String
+  role         Role          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sessions     Session[]
+  notes        EnquiryNote[]
+
+  @@index([roleId])
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+// --- Media -----------------------------------------------------------------
+
+model MediaAsset {
+  id              String       @id @default(cuid())
+  title           String
+  alt             String       @default("")
+  description     String       @default("")
+  category        String       @default("general")
+  storageKey      String       @unique
+  mimeType        String
+  width           Int
+  height          Int
+  sizeBytes       Int
+  focalX          Int          @default(50)
+  focalY          Int          @default(50)
+  sortOrder       Int          @default(0)
+  mobileVariantId String?
+  mobileVariant   MediaAsset?  @relation("MobileVariant", fields: [mobileVariantId], references: [id], onDelete: SetNull)
+  variantOf       MediaAsset[] @relation("MobileVariant")
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  productMain   Product[]
+  productImages ProductImage[]
+  categories    ProductCategory[]
+  industries    Industry[]
+  bannerDesktop Banner[]          @relation("BannerDesktop")
+  bannerMobile  Banner[]          @relation("BannerMobile")
+  bannerFront   Banner[]          @relation("BannerForeground")
+  sections      PageSection[]     @relation("SectionImage")
+  sectionDecor  PageSection[]     @relation("SectionDecor")
+  pages         Page[]
+  testimonials  Testimonial[]
+  headerLogo    SiteSettings[]    @relation("HeaderLogo")
+  mobileLogo    SiteSettings[]    @relation("MobileLogo")
+  footerLogo    FooterSettings[]  @relation("FooterLogo")
+  footerDecor   FooterSettings[]  @relation("FooterDecor")
+  seoProducts   Product[]         @relation("ProductOg")
+  seoCategories ProductCategory[] @relation("CategoryOg")
+  seoIndustries Industry[]        @relation("IndustryOg")
+  seo           SEOSettings[]
+
+  @@index([category])
+  @@index([createdAt])
+}
+
+// --- Catalogue -------------------------------------------------------------
+
+model ProductCategory {
+  id             String      @id @default(cuid())
+  name           String
+  slug           String      @unique
+  description    String      @default("")
+  imageId        String?
+  image          MediaAsset? @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  sortOrder      Int         @default(0)
+  seoTitle       String      @default("")
+  seoDescription String      @default("")
+  ogImageId      String?
+  ogImage        MediaAsset? @relation("CategoryOg", fields: [ogImageId], references: [id], onDelete: Restrict)
+  canonicalUrl   String      @default("")
+  noIndex        Boolean     @default(false)
+  products       Product[]
+  published      Json?
+  publishedAt    DateTime?
+  dirty          Boolean     @default(true)
+  archivedAt     DateTime?
+  updatedBy      String      @default("")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Product {
+  id               String           @id @default(cuid())
+  name             String
+  slug             String           @unique
+  categoryId       String?
+  category         ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  shortDescription String           @default("")
+  description      String           @default("")
+  mainImageId      String?
+  mainImage        MediaAsset?      @relation(fields: [mainImageId], references: [id], onDelete: Restrict)
+  images           ProductImage[]
+  features         String[]         @default([])
+  /// [{ label, value }] - validated by lib/content/collections.ts
+  specifications   Json             @default("[]")
+  featured         Boolean          @default(false)
+  sortOrder        Int              @default(0)
+  seoTitle         String           @default("")
+  seoDescription   String           @default("")
+  ogImageId        String?
+  ogImage          MediaAsset?      @relation("ProductOg", fields: [ogImageId], references: [id], onDelete: Restrict)
+  canonicalUrl     String           @default("")
+  noIndex          Boolean          @default(false)
+  published        Json?
+  publishedAt      DateTime?
+  dirty            Boolean          @default(true)
+  archivedAt       DateTime?
+  updatedBy        String           @default("")
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([categoryId])
+  @@index([sortOrder])
+}
+
+model ProductImage {
+  id        String     @id @default(cuid())
+  productId String
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaId   String
+  media     MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  sortOrder Int        @default(0)
+
+  @@unique([productId, mediaId])
+  @@index([mediaId])
+}
+
+model Industry {
+  id               String      @id @default(cuid())
+  name             String
+  slug             String      @unique
+  icon             String      @default("building-2")
+  shortDescription String      @default("")
+  description      String      @default("")
+  detailPage       Boolean     @default(true)
+  imageId          String?
+  image            MediaAsset? @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  sortOrder        Int         @default(0)
+  seoTitle         String      @default("")
+  seoDescription   String      @default("")
+  ogImageId        String?
+  ogImage          MediaAsset? @relation("IndustryOg", fields: [ogImageId], references: [id], onDelete: Restrict)
+  canonicalUrl     String      @default("")
+  noIndex          Boolean     @default(false)
+  published        Json?
+  publishedAt      DateTime?
+  dirty            Boolean     @default(true)
+  archivedAt       DateTime?
+  updatedBy        String      @default("")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  @@index([sortOrder])
+}
+
+// --- Pages, sections, banners ------------------------------------------------
+
+model Page {
+  id          String        @id @default(cuid())
+  key         String        @unique
+  title       String
+  eyebrow     String        @default("")
+  heading     String
+  highlight   String        @default("")
+  intro       String        @default("")
+  body        String        @default("")
+  imageId     String?
+  image       MediaAsset?   @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  ctaLabel    String        @default("")
+  ctaUrl      String        @default("")
+  sortOrder   Int           @default(0)
+  sections    PageSection[]
+  published   Json?
+  publishedAt DateTime?
+  dirty       Boolean       @default(true)
+  archivedAt  DateTime?
+  updatedBy   String        @default("")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model PageSection {
+  id           String      @id @default(cuid())
+  pageId       String
+  page         Page        @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  type         SectionType
+  name         String
+  enabled      Boolean     @default(true)
+  sortOrder    Int         @default(0)
+  background   String      @default("default")
+  eyebrow      String      @default("")
+  heading      String      @default("")
+  highlight    String      @default("")
+  description  String      @default("")
+  ctaLabel     String      @default("")
+  ctaUrl       String      @default("")
+  imageId      String?
+  image        MediaAsset? @relation("SectionImage", fields: [imageId], references: [id], onDelete: Restrict)
+  decorImageId String?
+  decorImage   MediaAsset? @relation("SectionDecor", fields: [decorImageId], references: [id], onDelete: Restrict)
+  published    Json?
+  publishedAt  DateTime?
+  dirty        Boolean     @default(true)
+  archivedAt   DateTime?
+  updatedBy    String      @default("")
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([pageId, type])
+  @@index([sortOrder])
+}
+
+model Banner {
+  id                String          @id @default(cuid())
+  name              String
+  placement         BannerPlacement @default(PROMOTIONAL)
+  pageKey           String          @default("")
+  eyebrow           String          @default("")
+  title             String          @default("")
+  highlight         String          @default("")
+  subtitle          String          @default("")
+  description       String          @default("")
+  imageId           String?
+  image             MediaAsset?     @relation("BannerDesktop", fields: [imageId], references: [id], onDelete: Restrict)
+  mobileImageId     String?
+  mobileImage       MediaAsset?     @relation("BannerMobile", fields: [mobileImageId], references: [id], onDelete: Restrict)
+  foregroundImageId String?
+  foregroundImage   MediaAsset?     @relation("BannerForeground", fields: [foregroundImageId], references: [id], onDelete: Restrict)
+  imagePosition     String          @default("center")
+  ctaLabel          String          @default("")
+  ctaUrl            String          @default("")
+  secondaryCtaLabel String          @default("")
+  secondaryCtaUrl   String          @default("")
+  textAlign         TextAlign       @default(LEFT)
+  textColor         TextColor       @default(LIGHT)
+  overlayOpacity    Int             @default(60)
+  active            Boolean         @default(true)
+  startAt           DateTime?
+  endAt             DateTime?
+  sortOrder         Int             @default(0)
+  published         Json?
+  publishedAt       DateTime?
+  dirty             Boolean         @default(true)
+  archivedAt        DateTime?
+  updatedBy         String          @default("")
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([placement, sortOrder])
+}
+
+model TrustIndicator {
+  id          String    @id @default(cuid())
+  label       String
+  icon        String    @default("gem")
+  sortOrder   Int       @default(0)
+  published   Json?
+  publishedAt DateTime?
+  dirty       Boolean   @default(true)
+  archivedAt  DateTime?
+  updatedBy   String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Benefit {
+  id          String    @id @default(cuid())
+  label       String
+  icon        String    @default("award")
+  description String    @default("")
+  sortOrder   Int       @default(0)
+  published   Json?
+  publishedAt DateTime?
+  dirty       Boolean   @default(true)
+  archivedAt  DateTime?
+  updatedBy   String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+model FAQ {
+  id          String    @id @default(cuid())
+  question    String
+  answer      String    @default("")
+  category    String    @default("General")
+  sortOrder   Int       @default(0)
+  published   Json?
+  publishedAt DateTime?
+  dirty       Boolean   @default(true)
+  archivedAt  DateTime?
+  updatedBy   String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Testimonial {
+  id          String      @id @default(cuid())
+  name        String
+  company     String      @default("")
+  quote       String
+  imageId     String?
+  image       MediaAsset? @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  sortOrder   Int         @default(0)
+  published   Json?
+  publishedAt DateTime?
+  dirty       Boolean     @default(true)
+  archivedAt  DateTime?
+  updatedBy   String      @default("")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([sortOrder])
+}
+
+model NavigationItem {
+  id          String           @id @default(cuid())
+  label       String
+  url         String
+  location    NavLocation      @default(HEADER)
+  parentId    String?
+  parent      NavigationItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    NavigationItem[] @relation("NavTree")
+  newTab      Boolean          @default(false)
+  enabled     Boolean          @default(true)
+  sortOrder   Int              @default(0)
+  published   Json?
+  publishedAt DateTime?
+  dirty       Boolean          @default(true)
+  archivedAt  DateTime?
+  updatedBy   String           @default("")
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([location, sortOrder])
+  @@index([parentId])
+}
+
+// --- Singletons --------------------------------------------------------------
+
+model FooterSettings {
+  id                    String      @id @default("footer")
+  logoId                String?
+  logo                  MediaAsset? @relation("FooterLogo", fields: [logoId], references: [id], onDelete: Restrict)
+  decorImageId          String?
+  decorImage            MediaAsset? @relation("FooterDecor", fields: [decorImageId], references: [id], onDelete: Restrict)
+  description           String      @default("")
+  quickLinksHeading     String      @default("Quick Links")
+  supportHeading        String      @default("Support")
+  socialHeading         String      @default("Follow Us")
+  facebookUrl           String      @default("")
+  instagramUrl          String      @default("")
+  youtubeUrl            String      @default("")
+  linkedinUrl           String      @default("")
+  newsletterHeading     String      @default("")
+  newsletterPlaceholder String      @default("Your email address")
+  newsletterConsent     String      @default("")
+  newsletterSuccess     String      @default("")
+  copyright             String      @default("")
+  published             Json?
+  publishedAt           DateTime?
+  dirty                 Boolean     @default(true)
+  updatedBy             String      @default("")
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+}
+
+model SiteSettings {
+  id               String      @id @default("site")
+  siteName         String
+  headerLogoId     String?
+  headerLogo       MediaAsset? @relation("HeaderLogo", fields: [headerLogoId], references: [id], onDelete: Restrict)
+  mobileLogoId     String?
+  mobileLogo       MediaAsset? @relation("MobileLogo", fields: [mobileLogoId], references: [id], onDelete: Restrict)
+  headerCtaLabel   String      @default("")
+  headerCtaUrl     String      @default("")
+  viewDetailsLabel String      @default("View Details")
+  companyInfo      String      @default("")
+  email            String      @default("")
+  phone            String      @default("")
+  whatsapp         String      @default("")
+  address          String      @default("")
+  businessHours    String      @default("")
+  enquirySuccess   String      @default("")
+  published        Json?
+  publishedAt      DateTime?
+  dirty            Boolean     @default(true)
+  updatedBy        String      @default("")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+}
+
+model SEOSettings {
+  id             String      @id @default(cuid())
+  pageKey        String      @unique
+  name           String
+  seoTitle       String      @default("")
+  seoDescription String      @default("")
+  ogImageId      String?
+  ogImage        MediaAsset? @relation(fields: [ogImageId], references: [id], onDelete: Restrict)
+  canonicalUrl   String      @default("")
+  noIndex        Boolean     @default(false)
+  published      Json?
+  publishedAt    DateTime?
+  dirty          Boolean     @default(true)
+  archivedAt     DateTime?
+  sortOrder      Int         @default(0)
+  updatedBy      String      @default("")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+// --- Enquiries & newsletter ----------------------------------------------------
+
+model ContactEnquiry {
+  id              String        @id @default(cuid())
+  name            String
+  company         String        @default("")
+  email           String
+  phone           String        @default("")
+  productInterest String        @default("")
+  quantity        String        @default("")
+  message         String
+  status          EnquiryStatus @default(NEW)
+  notes           EnquiryNote[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}
+
+model EnquiryNote {
+  id        String         @id @default(cuid())
+  enquiryId String
+  enquiry   ContactEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    AdminUser?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime       @default(now())
+
+  @@index([enquiryId])
+}
+
+model NewsletterSubscriber {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  consentText      String
+  consentAt        DateTime
+  unsubscribeToken String    @unique
+  unsubscribedAt   DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+// --- History ---------------------------------------------------------------------
+
+model ContentRevision {
+  id         String   @id @default(cuid())
+  collection String
+  recordId   String
+  action     String
+  data       Json
+  userName   String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@index([collection, recordId, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userName  String   @default("")
+  action    String
+  target    String   @default("")
+  detail    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

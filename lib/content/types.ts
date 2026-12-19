@@ -1,0 +1,131 @@
+import type { IconName } from "./icons";
+
+export type Media = {
+  id: string;
+  url: string;
+  alt: string;
+  width: number;
+  height: number;
+  focal: string;
+  mobile?: Media;
+};
+
+type Seo = { seoTitle: string; seoDescription: string; ogImage: Media | null; canonicalUrl: string; noIndex: boolean };
+type Row = { id: string; sortOrder: number; updatedAt: string };
+
+export type Category = Row & Seo & { name: string; slug: string; description: string; image: Media | null };
+export type Product = Row & Seo & {
+  name: string;
+  slug: string;
+  categoryId: string | null;
+  shortDescription: string;
+  description: string;
+  mainImage: Media | null;
+  images: Media[];
+  features: string[];
+  specifications: { label: string; value: string }[];
+  featured: boolean;
+};
+export type Industry = Row & Seo & {
+  name: string;
+  slug: string;
+  icon: IconName;
+  image: Media | null;
+  shortDescription: string;
+  description: string;
+  detailPage: boolean;
+};
+export type Banner = Row & {
+  placement: "HERO" | "FINAL_CTA" | "PROMOTIONAL" | "SEASONAL" | "SECTION";
+  pageKey: string;
+  eyebrow: string;
+  title: string;
+  highlight: string;
+  subtitle: string;
+  description: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  secondaryCtaLabel: string;
+  secondaryCtaUrl: string;
+  image: Media | null;
+  mobileImage: Media | null;
+  foregroundImage: Media | null;
+  imagePosition: "focal" | "left" | "center" | "right";
+  overlayOpacity: number;
+  textColor: "DARK" | "LIGHT";
+  textAlign: "LEFT" | "CENTER" | "RIGHT";
+  active: boolean;
+  startAt: string | null;
+  endAt: string | null;
+};
+export type Section = Row & {
+  type: "HERO" | "TRUST" | "PRODUCTS" | "WHY" | "INDUSTRIES" | "CTA" | "PROMOTIONS" | "TESTIMONIALS";
+  enabled: boolean;
+  background: "default" | "ivory" | "cream" | "white";
+  eyebrow: string;
+  heading: string;
+  highlight: string;
+  description: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  image: Media | null;
+  decorImage: Media | null;
+};
+export type Page = Row & {
+  key: string;
+  title: string;
+  eyebrow: string;
+  heading: string;
+  highlight: string;
+  intro: string;
+  body: string;
+  image: Media | null;
+  ctaLabel: string;
+  ctaUrl: string;
+};
+export type Trust = Row & { label: string; icon: IconName };
+export type Benefit = Row & { label: string; icon: IconName; description: string };
+export type Testimonial = Row & { name: string; company: string; quote: string; image: Media | null };
+export type Faq = Row & { question: string; answer: string; category: string };
+export type NavItem = Row & {
+  label: string;
+  url: string;
+  location: "HEADER" | "FOOTER_QUICK" | "FOOTER_SUPPORT" | "FOOTER_LEGAL";
+  parentId: string | null;
+  enabled: boolean;
+  newTab: boolean;
+};
+export type NavNode = NavItem & { children: NavItem[] };
+export type SeoEntry = Row & Seo & { name: string; pageKey: string };
+export type Footer = Row & {
+  logo: Media | null;
+  decorImage: Media | null;
+  description: string;
+  copyright: string;
+  quickLinksHeading: string;
+  supportHeading: string;
+  socialHeading: string;
+  facebookUrl: string;
+  instagramUrl: string;
+  youtubeUrl: string;
+  linkedinUrl: string;
+  newsletterHeading: string;
+  newsletterPlaceholder: string;
+  newsletterConsent: string;
+  newsletterSuccess: string;
+};
+export type Site = Row & {
+  siteName: string;
+  headerLogo: Media | null;
+  mobileLogo: Media | null;
+  headerCtaLabel: string;
+  headerCtaUrl: string;
+  viewDetailsLabel: string;
+  email: string;
+  phone: string;
+  whatsapp: string;
+  address: string;
+  businessHours: string;
+  companyInfo: string;
+  enquirySuccess: string;
+};
