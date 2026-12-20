@@ -3,6 +3,7 @@ node_modules
 next-env.d.ts
 *.tsbuildinfo
 .env
-.env.local
-storage/
+.env.*
+!.env.example
+/storage/
 qa-output/
