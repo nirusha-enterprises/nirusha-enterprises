@@ -1,7 +1,7 @@
 import {
   Award, BadgeCheck, BedDouble, Building2, ChartColumnIncreasing, Clock, Cross, Dumbbell, Factory, Gem, GraduationCap,
   HandCoins, Handshake, Headset, Leaf, MapPin, Package, Plane, Recycle, ShieldCheck, ShoppingCart, Sparkles, Store,
-  Truck, Users, Utensils, type LucideIcon,
+  Trophy, Truck, Users, Utensils, type LucideIcon,
 } from "lucide-react";
 import type { IconName } from "@/lib/content/icons";
 
@@ -10,7 +10,7 @@ const ICONS: Record<IconName, LucideIcon> = {
   "hand-coins": HandCoins, chart: ChartColumnIncreasing, bed: BedDouble, "building-2": Building2, utensils: Utensils,
   cross: Cross, "shopping-cart": ShoppingCart, "graduation-cap": GraduationCap, leaf: Leaf, clock: Clock,
   package: Package, sparkles: Sparkles, factory: Factory, store: Store, plane: Plane, dumbbell: Dumbbell,
-  users: Users, "badge-check": BadgeCheck, recycle: Recycle, "map-pin": MapPin,
+  users: Users, "badge-check": BadgeCheck, recycle: Recycle, "map-pin": MapPin, trophy: Trophy,
 };
 
 /** `gold` paints the strokes with the gradient defined once by <GoldDefs /> in the website layout. */

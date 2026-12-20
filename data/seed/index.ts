@@ -10,6 +10,7 @@ import { ROLES } from "../../lib/permissions";
 import { storage } from "../../lib/storage";
 import { processImage } from "../../lib/storage/images";
 import * as seed from "./content";
+import { applyRedesign } from "./redesign";
 
 /** Creates a record through the same validation as the admin panel and publishes it. */
 async function add(key: string, data: Record<string, unknown>, extra: Record<string, unknown> = {}) {
@@ -106,6 +107,7 @@ async function main() {
       for (const [j, [label, url]] of entries.entries()) await add("navigation", { label, url, location, parentId, sortOrder: j + 1 });
     }
   console.log("Content created and published.");
+  await applyRedesign();
 }
 
 main().finally(() => prisma.$disconnect());

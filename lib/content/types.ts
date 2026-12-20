@@ -59,7 +59,7 @@ export type Banner = Row & {
   endAt: string | null;
 };
 export type Section = Row & {
-  type: "HERO" | "TRUST" | "PRODUCTS" | "WHY" | "INDUSTRIES" | "CTA" | "PROMOTIONS" | "TESTIMONIALS";
+  type: "HERO" | "TRUST" | "PRODUCTS" | "WHY" | "INDUSTRIES" | "CTA" | "PROMOTIONS" | "TESTIMONIALS" | "ABOUT";
   enabled: boolean;
   background: "default" | "ivory" | "cream" | "white";
   eyebrow: string;

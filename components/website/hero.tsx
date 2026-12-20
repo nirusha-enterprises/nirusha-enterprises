@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "framer-motion";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CmsImage, CmsPicture } from "@/components/shared/cms-image";
 import { HeadingText } from "@/components/shared/heading-text";
@@ -31,6 +31,7 @@ export function Hero({ banners }: { banners: Banner[] }) {
     <section
       className={`hero ${b.textColor === "DARK" ? "dark-text" : "light-text"} align-${b.textAlign.toLowerCase()}`}
       aria-label={many ? "Highlights" : undefined}
+      style={{ "--ar": b.image ? b.image.width / b.image.height : 3 } as React.CSSProperties}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -70,6 +71,21 @@ export function Hero({ banners }: { banners: Banner[] }) {
           </m.div>
         )}
       </m.div>
+
+      <svg className="hero-curve" viewBox="0 0 1024 74" preserveAspectRatio="none" aria-hidden>
+        <path d="M0 8C300 96 724 96 1024 0V74H0Z" fill="#fbf0e2" />
+        <path d="M0 8C300 96 724 96 1024 0" fill="none" stroke="url(#hero-gold)" strokeWidth="2.4" vectorEffect="non-scaling-stroke" />
+        <path d="M0 22C320 92 700 92 1024 14" fill="none" stroke="#d5a44e" strokeOpacity=".35" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        <defs>
+          <linearGradient id="hero-gold" x1="0" x2="1">
+            <stop offset="0" stopColor="#b8873a" /><stop offset=".5" stopColor="#f0cf8c" /><stop offset="1" stopColor="#c99a4c" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <a href="#products" className="scroll-cue" aria-label="Scroll to products">
+        <span className="ring"><ChevronDown aria-hidden /></span>
+        <span>Scroll to Explore</span>
+      </a>
 
       {many && (
         <div className="hero-dots">

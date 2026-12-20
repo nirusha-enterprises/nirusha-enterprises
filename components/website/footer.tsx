@@ -29,6 +29,7 @@ export function Footer({ footer, siteName, quick, support, legal }: { footer: Fo
   return (
     <footer className="footer">
       {footer.decorImage && <CmsImage media={footer.decorImage} fill={false} alt="" sizes="160px" className="footer-leaf" />}
+      {footer.decorImage && <CmsImage media={footer.decorImage} fill={false} alt="" sizes="160px" className="footer-leaf left" />}
       <div className="footer-grid">
         <div className="brand">
           <Link href="/" className="logo inline-block" aria-label={`${siteName} – home`}>

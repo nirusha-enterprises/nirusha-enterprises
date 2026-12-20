@@ -56,7 +56,7 @@ export function ProductCarousel({ products, linkLabel }: { products: Product[]; 
       <button type="button" className={`round-btn side-arrow prev ${edges.start ? "" : "can"}`} aria-label="Previous product" onClick={() => step(-1)}>
         <ChevronLeft aria-hidden />
       </button>
-      <button type="button" className="round-btn side-arrow next" aria-label={edges.scrollable && !edges.end ? "Next product" : "All products"} onClick={() => step(1)}>
+      <button type="button" className={`round-btn side-arrow next ${edges.scrollable && !edges.end ? "can" : ""}`} aria-label={edges.scrollable && !edges.end ? "Next product" : "All products"} onClick={() => step(1)}>
         <ChevronRight aria-hidden className="lg:hidden" />
         <ArrowRight aria-hidden className="max-lg:hidden" />
       </button>

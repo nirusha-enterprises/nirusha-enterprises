@@ -15,6 +15,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:migrate:dev": "prisma migrate dev",
     "db:seed": "tsx data/seed/index.ts",
+    "content:redesign": "tsx scripts/apply-redesign.ts",
     "admin:create": "tsx scripts/create-admin.ts",
     "test:acceptance": "tsx scripts/qa/acceptance.ts",
     "test:visual": "tsx scripts/qa/visual.ts",

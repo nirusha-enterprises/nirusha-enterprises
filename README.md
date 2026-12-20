@@ -44,6 +44,8 @@ Add more people under **Admin Users**. Roles: Owner (everything), Publisher (con
 
 Hosts that limit request size (Vercel: about 4.5 MB) also limit image uploads below the app's own 15 MB.
 
+Databases set up before the December 2026 homepage design need its content once: `npm run content:redesign` (adds the About section and its images, switches the hero to light text, fills in the Testimonials heading). It is safe to run again, and it leaves unpublished drafts alone. New databases get it from `npm run db:seed`.
+
 ## Testing
 
 ```bash
@@ -87,6 +89,11 @@ Not connected: no email service. Enquiries are stored in the admin panel without
 
 ## Differences from the reference
 
+The desktop design follows `docs/reference-v2.png` (1024 px wide; every desktop size in `website.css` is a measurement from it). The phone layout still follows the right-hand part of `docs/reference.jpg`.
+
+- The About photo and the Testimonials greenery and towels are cut from the reference image itself, so they are soft on large screens. Replace them in Media Library with sharp photos when you have them.
+- The reference's quote ("Happy Client") is not a real customer quote. It is stored as an unpublished placeholder; the Testimonials section stays hidden until a genuine quote is published. Arrows and dots appear only when there is more than one quote.
+- The hero uses our own photo, which is framed slightly differently from the reference.
 - Photos differ, as above. Fonts are the closest free match: Source Serif 4 and Hanken Grotesk.
 - The reference's hero paragraph is partly illegible and its small link beside the product heading is garbled; they read as normal text and "Customer Favorites" here.
 - The phone layout adds the fourth trust item and the Why Nirusha, Industries and footer sections, which the phone mock-up leaves out.

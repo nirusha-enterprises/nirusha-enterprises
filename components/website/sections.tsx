@@ -6,6 +6,8 @@ import { SmartLink } from "@/components/shared/smart-link";
 import type { Banner, Benefit, Industry, Product, Section, Testimonial, Trust } from "@/lib/content/types";
 import { Reveal } from "./motion";
 import { ProductCarousel } from "./product-carousel";
+import { Scroller } from "./scroller";
+import { TestimonialCarousel } from "./testimonial-carousel";
 
 const background = (s: Section) => (s.background === "default" ? "" : `bg-sel-${s.background}`);
 const count = (n: number) => ({ "--n": n }) as React.CSSProperties;
@@ -54,39 +56,36 @@ export function ProductsSection({ section, products, linkLabel }: { section: Sec
 export function WhySection({ section, benefits }: { section: Section; benefits: Benefit[] }) {
   return (
     <section id="why-nirusha" className="why">
-      {section.image && (
-        <div className="why-photo max-lg:order-2"><CmsImage media={section.image} sizes="(min-width: 1024px) 25vw, 100vw" /></div>
-      )}
-      <svg className="why-shape" viewBox="0 0 1091 116" preserveAspectRatio="none" aria-hidden>
-        <path d="M0 0C80 0 170 3.500 258 4.500C330 12 342 48 362 70C378 90 392 106 408 116H0Z" fill="#151411" />
-        <g fill="none" stroke="#c5a15b" strokeWidth="1.100">
-          <path d="M246 4C326 10 348 50 368 70C386 92 404 108 424 116" opacity=".9" />
-          <path d="M300 4C344 22 348 56 372 78C390 98 420 110 440 116" opacity=".5" />
-          <path d="M0 30C14 64 44 96 104 116" opacity=".8" />
-          <path d="M0 52C24 84 62 104 128 116" opacity=".45" />
-          <path d="M790 0C880 18 884 62 846 88C826 102 806 110 786 116" opacity=".65" />
-          <path d="M812 0C900 26 892 70 852 96C838 106 824 112 812 116" opacity=".4" />
-        </g>
-      </svg>
-      <Reveal className="why-dark">
-        {section.eyebrow && <p className="kicker">{section.eyebrow}</p>}
-        <h2 className="serif"><HeadingText text={section.heading} highlight={section.highlight} /></h2>
-        {section.description && <p className="text">{section.description}</p>}
-        {section.ctaLabel && section.ctaUrl && (
-          <SmartLink href={section.ctaUrl} className="btn btn-gold">{section.ctaLabel} <ArrowRight aria-hidden /></SmartLink>
+      <Reveal className="why-card" y={20}>
+        <svg className="why-shape" viewBox="0 0 960 121" preserveAspectRatio="none" aria-hidden>
+          <defs>
+            <linearGradient id="why-gold" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stopColor="#f3d290" /><stop offset=".55" stopColor="#d5a44e" /><stop offset="1" stopColor="#9c6f2c" />
+            </linearGradient>
+          </defs>
+          <path d="M0 0H250C306 0 324 22 342 52C360 84 376 112 404 121H0Z" fill="url(#why-gold)" />
+          <path d="M0 0H238C292 0 312 22 330 52C348 84 362 110 388 121H0Z" fill="#17130f" />
+        </svg>
+        <div className="why-dark">
+          {section.eyebrow && <p className="kicker">{section.eyebrow}</p>}
+          <h2 className="serif"><HeadingText text={section.heading} highlight={section.highlight} /></h2>
+          {section.description && <p className="text">{section.description}</p>}
+          {section.ctaLabel && section.ctaUrl && (
+            <SmartLink href={section.ctaUrl} className="btn btn-gold">{section.ctaLabel} <ArrowRight aria-hidden /></SmartLink>
+          )}
+        </div>
+        {section.decorImage && <CmsImage media={section.decorImage} fill={false} alt="" sizes="160px" className="why-leaf" />}
+        {benefits.length > 0 && (
+          <ul className="why-list" style={count(Math.min(benefits.length, 4))}>
+            {benefits.slice(0, 4).map((b, i) => (
+              <Reveal as="li" key={b.id} delay={0.1 + i * 0.09}>
+                <Icon name={b.icon} gold />
+                <span>{b.label}</span>
+              </Reveal>
+            ))}
+          </ul>
         )}
       </Reveal>
-      {section.decorImage && <CmsImage media={section.decorImage} fill={false} alt="" sizes="160px" className="why-leaf" />}
-      {benefits.length > 0 && (
-        <ul className="why-list" style={count(Math.min(benefits.length, 4))}>
-          {benefits.slice(0, 4).map((b, i) => (
-            <Reveal as="li" key={b.id} delay={0.1 + i * 0.09}>
-              <Icon name={b.icon} gold />
-              <span>{b.label}</span>
-            </Reveal>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }
@@ -116,11 +115,11 @@ export function IndustriesSection({ section, industries }: { section: Section; i
   return (
     <section id="industries" className={`industries ${background(section)}`}>
       <SectionHead section={section} />
-      <ul className="ind-grid">
+      <Scroller label="Industries" listClassName="ind-grid" moreHref="/industries">
         {industries.map((x, i) => (
           <Reveal as="li" key={x.id} delay={Math.min(i, 6) * 0.06}><IndustryCard industry={x} sizes="(min-width: 1024px) 16vw, 50vw" /></Reveal>
         ))}
-      </ul>
+      </Scroller>
     </section>
   );
 }
@@ -186,18 +185,27 @@ export function TestimonialsSection({ section, items }: { section: Section; item
   if (!items.length) return null;
   return (
     <section className={`quotes ${background(section)}`}>
+      {section.decorImage && <div className="quotes-left" aria-hidden><CmsImage media={section.decorImage} alt="" sizes="25vw" /></div>}
+      {section.image && <div className="quotes-right" aria-hidden><CmsImage media={section.image} alt="" sizes="25vw" /></div>}
       <SectionHead section={section} />
-      <div className="wrap mt-7 flex flex-wrap justify-center gap-5">
-        {items.map((t) => (
-          <Reveal key={t.id} className="w-full max-w-md rounded-lg bg-[#f9f0ea] p-6 shadow-[var(--shadow-card)]">
-            <blockquote className="serif text-lg leading-snug whitespace-pre-line">“{t.quote}”</blockquote>
-            <div className="mt-4 flex items-center gap-3">
-              {t.image && <div className="relative size-11 overflow-hidden rounded-full"><CmsImage media={t.image} sizes="44px" /></div>}
-              <p className="text-sm"><strong className="font-semibold">{t.name}</strong>{t.company && <span className="block text-muted">{t.company}</span>}</p>
-            </div>
-          </Reveal>
-        ))}
-      </div>
+      <Reveal delay={0.08}><TestimonialCarousel items={items} /></Reveal>
+    </section>
+  );
+}
+
+export function AboutSection({ section }: { section: Section }) {
+  return (
+    <section id="about-nirusha" className={`about ${background(section)}`}>
+      {section.image && <div className="about-photo"><CmsImage media={section.image} sizes="(min-width: 1024px) 50vw, 100vw" /></div>}
+      {section.decorImage && <CmsImage media={section.decorImage} fill={false} alt="" sizes="120px" className="about-leaf" />}
+      <Reveal className="about-text">
+        {section.eyebrow && <p className="eyebrow">{section.eyebrow}</p>}
+        {section.heading && <h2 className="serif"><HeadingText text={section.heading} highlight={section.highlight} className="gold-ink" /></h2>}
+        {section.description && <p className="text">{section.description}</p>}
+        {section.ctaLabel && section.ctaUrl && (
+          <SmartLink href={section.ctaUrl} className="btn btn-gold">{section.ctaLabel} <ArrowRight aria-hidden /></SmartLink>
+        )}
+      </Reveal>
     </section>
   );
 }

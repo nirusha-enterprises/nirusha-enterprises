@@ -1,6 +1,7 @@
 /**
  * Visual QA: renders the homepage at every target width, checks for horizontal overflow and broken
- * images, and writes side-by-side comparisons with docs/reference.jpg to qa-output/.
+ * images, and writes side-by-side comparisons with the references to qa-output/
+ * (desktop: docs/reference-v2.png at 1024px; phone: the right-hand part of docs/reference.jpg at 390px).
  *   npm run test:visual            (needs the site running; set BASE_URL to test another host)
  */
 import { mkdir } from "node:fs/promises";
@@ -13,16 +14,16 @@ const WIDTHS = [1440, 1280, 1024, 768, 430, 390, 375];
 const PATHS = (process.env.PATHS || "/").split(",");
 /** Where each composition sits inside the reference image. */
 const REFERENCE = {
-  desktop: { left: 27, top: 0, width: 1091, height: 1014 },
-  mobile: { left: 1157, top: 40, width: 358, height: 963 },
+  desktop: { file: "docs/reference-v2.png", left: 0, top: 0, width: 1024, height: 1536 },
+  mobile: { file: "docs/reference.jpg", left: 1157, top: 40, width: 358, height: 963 },
 };
 
 async function settle(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
-    for (let y = 0; y < document.body.scrollHeight; y += 300) {
+    for (let y = 0; y < document.body.scrollHeight; y += 200) {
       window.scrollTo(0, y);
-      await new Promise((r) => setTimeout(r, 60));
+      await new Promise((r) => setTimeout(r, 120));
     }
     window.scrollTo(0, 0);
   });
@@ -30,8 +31,8 @@ async function settle(page: Page) {
 }
 
 async function compare(shot: string, part: keyof typeof REFERENCE, width: number) {
-  const area = REFERENCE[part];
-  const reference = await sharp("docs/reference.jpg").extract(area).resize({ width }).toBuffer({ resolveWithObject: true });
+  const { file, ...area } = REFERENCE[part];
+  const reference = await sharp(file).extract(area).resize({ width }).toBuffer({ resolveWithObject: true });
   const ours = await sharp(shot).metadata();
   const height = Math.max(reference.info.height, ours.height!);
   await sharp({ create: { width: width * 2 + 20, height, channels: 3, background: "#7a3fb0" } })
@@ -62,7 +63,7 @@ async function main() {
       const name = path === "/" ? "home" : path.slice(1).replace(/\W+/g, "-");
       const file = `${OUT}/${name}-${width}.png`;
       await page.screenshot({ path: file, fullPage: true });
-      if (path === "/" && width === 1440) await compare(file, "desktop", width);
+      if (path === "/" && width === 1024) await compare(file, "desktop", width);
       if (path === "/" && width === 390) await compare(file, "mobile", width);
       const ok = report.overflow <= 0 && !report.broken.length && !errors.length;
       failed ||= !ok;

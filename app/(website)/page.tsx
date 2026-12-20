@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/website/hero";
-import { CtaSection, IndustriesSection, ProductsSection, PromotionsSection, TestimonialsSection, TrustSection, WhySection } from "@/components/website/sections";
+import { AboutSection, CtaSection, IndustriesSection, ProductsSection, PromotionsSection, TestimonialsSection, TrustSection, WhySection } from "@/components/website/sections";
 import {
   getBanners, getBenefits, getFooter, getIndustries, getProducts, getSections, getSite, getTestimonials, getTrust,
 } from "@/lib/content/public";
@@ -28,6 +28,7 @@ export default async function HomePage() {
       case "CTA": return cta.length > 0 && <CtaSection key={s.id} section={s} banner={cta[0]} />;
       case "PROMOTIONS": return <PromotionsSection key={s.id} banners={promos} />;
       case "TESTIMONIALS": return <TestimonialsSection key={s.id} section={s} items={testimonials} />;
+      case "ABOUT": return <AboutSection key={s.id} section={s} />;
     }
   };
 
