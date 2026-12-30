@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RichText } from "@/components/shared/rich-text";
+import { SmartLink } from "@/components/shared/smart-link";
 import { PageHero } from "@/components/website/page-hero";
 import { ProductCard } from "@/components/website/product-card";
 import { getIndustries, getProducts, getSite } from "@/lib/content/public";
@@ -27,14 +27,14 @@ export default async function IndustryPage({ params }: Props) {
   const [products, site] = await Promise.all([getProducts(), getSite()]);
   return (
     <>
-      <PageHero heading={x.name} intro={x.shortDescription} image={x.image} crumbs={[{ label: "Industries", href: "/industries" }, { label: x.name }]} />
+      <PageHero eyebrow={x.headline ? x.name : undefined} heading={x.headline || x.name} intro={x.headline ? undefined : x.shortDescription} image={x.image} crumbs={[{ label: "Industries", href: "/industries" }, { label: x.name }]} />
       <div className="wrap py-12 lg:py-16">
         <RichText html={x.description} className="max-w-[70ch] text-[17px] leading-relaxed" />
-        <Link href="/contact" className="btn btn-gold btn-md mt-7">Request a Quote <ArrowRight aria-hidden /></Link>
+        <SmartLink href={x.ctaUrl || "/get-a-quote"} className="btn btn-gold btn-md mt-7">{x.ctaLabel || "Request a Quote"} <ArrowRight aria-hidden /></SmartLink>
         {products.length > 0 && (
           <section className="mt-16">
             <h2 className="serif text-3xl">Our range</h2>
-            <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+            <ul className={`mt-6 grid grid-cols-2 gap-4 lg:gap-5 ${products.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
               {products.slice(0, 8).map((p) => <li key={p.id} className="tile"><ProductCard product={p} linkLabel={site?.viewDetailsLabel || "View Details"} sizes="(min-width: 1024px) 25vw, 50vw" /></li>)}
             </ul>
           </section>

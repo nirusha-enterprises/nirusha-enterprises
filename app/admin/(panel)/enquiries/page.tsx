@@ -45,7 +45,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
             <li key={e.id}>
               <Link href={`/admin/enquiries/${e.id}`} className="grid gap-x-5 gap-y-1 px-4 py-3 hover:bg-[#fbf8f2] sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] sm:items-center">
                 <span className="min-w-0"><span className="block truncate font-semibold">{e.name}</span><span className="block truncate text-[13px] text-muted">{e.company || e.email}</span></span>
-                <span className="truncate text-muted">{e.productInterest && <span className="text-charcoal">{e.productInterest}: </span>}{e.message}</span>
+                <span className="truncate text-muted">{(e.interest || e.productInterest) && <span className="text-charcoal">{[e.interest, e.productInterest].filter(Boolean).join(", ")}: </span>}{e.message}</span>
                 <span className="flex items-center gap-3 sm:justify-end"><EnquiryBadge status={e.status} /><span className="text-[13px] text-muted"><When value={e.createdAt} /></span></span>
               </Link>
             </li>

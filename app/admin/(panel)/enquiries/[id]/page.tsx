@@ -21,8 +21,11 @@ export default async function EnquiryPage({ params }: { params: Promise<{ id: st
     ["Company", e.company],
     ["Email", <a key="e" className="underline" href={`mailto:${e.email}`}>{e.email}</a>],
     ["Phone", e.phone && <a key="p" className="underline" href={`tel:${e.phone.replace(/[^+\d]/g, "")}`}>{e.phone}</a>],
-    ["Product interest", e.productInterest],
-    ["Quantity", e.quantity],
+    ["City", e.city],
+    ["Interested in", e.interest],
+    ["Product", e.productInterest],
+    // Asked for by the earlier version of the form
+    ...(e.quantity ? [["Quantity", e.quantity] as [string, React.ReactNode]] : []),
     ["Received", <When key="w" value={e.createdAt} />],
   ];
   return (

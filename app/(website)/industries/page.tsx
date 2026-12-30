@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/website/motion";
+import { PageCta } from "@/components/website/page-cta";
 import { heroProps, PageHero } from "@/components/website/page-hero";
 import { IndustryCard } from "@/components/website/sections";
 import { getPageWithBanner } from "@/lib/content/page-data";
@@ -24,6 +25,7 @@ export default async function IndustriesPage() {
           </Reveal>
         ))}
       </ul>
+      <PageCta pageKey="industries" />
     </>
   );
 }

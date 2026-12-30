@@ -45,6 +45,7 @@ enum SectionType {
   PROMOTIONS
   TESTIMONIALS
   ABOUT
+  PROCESS
 }
 
 enum NavLocation {
@@ -151,6 +152,7 @@ model MediaAsset {
   seoCategories ProductCategory[] @relation("CategoryOg")
   seoIndustries Industry[]        @relation("IndustryOg")
   seo           SEOSettings[]
+  posts         BlogPost[]
 
   @@index([category])
   @@index([createdAt])
@@ -191,6 +193,12 @@ model Product {
   categoryId       String?
   category         ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   shortDescription String           @default("")
+  /// Text on the product cards, below the short description
+  summary          String           @default("")
+  /// Heading on the product page
+  headline         String           @default("")
+  /// Link on the product card; empty = the shared label from Website Settings
+  ctaLabel         String           @default("")
   description      String           @default("")
   mainImageId      String?
   mainImage        MediaAsset?      @relation(fields: [mainImageId], references: [id], onDelete: Restrict)
@@ -236,6 +244,9 @@ model Industry {
   slug             String      @unique
   icon             String      @default("building-2")
   shortDescription String      @default("")
+  headline         String      @default("")
+  ctaLabel         String      @default("")
+  ctaUrl           String      @default("")
   description      String      @default("")
   detailPage       Boolean     @default(true)
   imageId          String?
@@ -261,27 +272,29 @@ model Industry {
 // --- Pages, sections, banners ------------------------------------------------
 
 model Page {
-  id          String        @id @default(cuid())
-  key         String        @unique
-  title       String
-  eyebrow     String        @default("")
-  heading     String
-  highlight   String        @default("")
-  intro       String        @default("")
-  body        String        @default("")
-  imageId     String?
-  image       MediaAsset?   @relation(fields: [imageId], references: [id], onDelete: Restrict)
-  ctaLabel    String        @default("")
-  ctaUrl      String        @default("")
-  sortOrder   Int           @default(0)
-  sections    PageSection[]
-  published   Json?
-  publishedAt DateTime?
-  dirty       Boolean       @default(true)
-  archivedAt  DateTime?
-  updatedBy   String        @default("")
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id                String        @id @default(cuid())
+  key               String        @unique
+  title             String
+  eyebrow           String        @default("")
+  heading           String
+  highlight         String        @default("")
+  intro             String        @default("")
+  body              String        @default("")
+  imageId           String?
+  image             MediaAsset?   @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  ctaLabel          String        @default("")
+  ctaUrl            String        @default("")
+  secondaryCtaLabel String        @default("")
+  secondaryCtaUrl   String        @default("")
+  sortOrder         Int           @default(0)
+  sections          PageSection[]
+  published         Json?
+  publishedAt       DateTime?
+  dirty             Boolean       @default(true)
+  archivedAt        DateTime?
+  updatedBy         String        @default("")
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 }
 
 model PageSection {
@@ -400,6 +413,48 @@ model FAQ {
   updatedBy   String    @default("")
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+/// Numbered steps and benefit cards. `group` says where they appear (see STEP_GROUPS in lib/content/collections.ts).
+model Step {
+  id          String    @id @default(cuid())
+  group       String
+  title       String
+  text        String    @default("")
+  sortOrder   Int       @default(0)
+  published   Json?
+  publishedAt DateTime?
+  dirty       Boolean   @default(true)
+  archivedAt  DateTime?
+  updatedBy   String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([group, sortOrder])
+}
+
+model BlogPost {
+  id             String      @id @default(cuid())
+  title          String
+  slug           String      @unique
+  excerpt        String      @default("")
+  body           String      @default("")
+  imageId        String?
+  image          MediaAsset? @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  sortOrder      Int         @default(0)
+  seoTitle       String      @default("")
+  seoDescription String      @default("")
+  canonicalUrl   String      @default("")
+  noIndex        Boolean     @default(false)
+  published      Json?
+  publishedAt    DateTime?
+  dirty          Boolean     @default(true)
+  archivedAt     DateTime?
+  updatedBy      String      @default("")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
   @@index([sortOrder])
 }
@@ -528,6 +583,9 @@ model ContactEnquiry {
   company         String        @default("")
   email           String
   phone           String        @default("")
+  city            String        @default("")
+  /// What the visitor picked under "I'm interested in"
+  interest        String        @default("")
   productInterest String        @default("")
   quantity        String        @default("")
   message         String

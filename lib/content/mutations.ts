@@ -181,7 +181,7 @@ export async function remove(c: Collection, id: string, user: CurrentUser) {
 /** Moves an entry one place within its group (placement, menu, dropdown) and renumbers the group. */
 export async function move(c: Collection, id: string, direction: -1 | 1, user: CurrentUser) {
   const row = await getRow(c, id);
-  const group = c.key === "banners" ? { placement: row.placement } : c.key === "navigation" ? { location: row.location, parentId: row.parentId } : {};
+  const group = c.key === "banners" ? { placement: row.placement } : c.key === "navigation" ? { location: row.location, parentId: row.parentId } : c.key === "steps" ? { group: row.group } : {};
   const rows = await table(c).findMany({ where: { archivedAt: null, ...group }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
   const from = rows.findIndex((r) => r.id === id);
   const to = from + direction;

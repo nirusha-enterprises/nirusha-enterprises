@@ -38,7 +38,7 @@ async function mediaId(m: (typeof MEDIA)[number]) {
 }
 
 /** Sets fields on the draft and, when the entry is live, on the live version too. */
-async function patch(key: string, id: string, changes: Record<string, unknown>) {
+export async function patch(key: string, id: string, changes: Record<string, unknown>) {
   const c = COLLECTIONS[key];
   const row = await table(c).findUnique({ where: { id } });
   await table(c).update({ where: { id }, data: { ...changes, updatedBy: WHO } });
@@ -50,7 +50,7 @@ async function patch(key: string, id: string, changes: Record<string, unknown>) 
 }
 
 /** Creates an entry through the admin validation; publishes it unless `draft`. */
-async function create(key: string, data: Record<string, unknown>, extra: Record<string, unknown> = {}, draft = false) {
+export async function create(key: string, data: Record<string, unknown>, extra: Record<string, unknown> = {}, draft = false) {
   const c = COLLECTIONS[key];
   const clean = contentSchema(c).parse({ ...defaultsFor(c), ...data }) as Record<string, unknown>;
   const row = await table(c).create({ data: { ...dataToWrite(c, clean, "create"), ...extra, updatedBy: WHO } });

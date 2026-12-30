@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 /** Pages with a dedicated layout have their own routes. "home" lives at "/". */
-const RESERVED = ["home", "about", "products", "industries", "faq", "contact", "partner-with-us"];
+const RESERVED = ["home", "about", "products", "industries", "blogs", "faq", "contact", "get-a-quote", "partner-with-us"];
 const find = async (slug: string) => (RESERVED.includes(slug) ? notFound() : ((await getPage(slug)) ?? notFound()));
 
 /** Empty on purpose: each page is rendered on its first visit and then cached until the next publish. */

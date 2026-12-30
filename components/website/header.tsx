@@ -18,6 +18,9 @@ function Logo({ media, name }: { media: Media | null; name: string }) {
 
 const isActive = (path: string, url: string) => (url === "/" ? path === "/" : path === url || path.startsWith(`${url}/`));
 
+/** A dropdown entry can have its own address outside the parent's, such as /our-story below About. */
+const isItemActive = (path: string, item: NavNode) => isActive(path, item.url) || item.children.some((c) => c.url !== "/" && isActive(path, c.url));
+
 export function Header({ siteName, logo, mobileLogo, nav, ctaLabel, ctaUrl }: Props) {
   const path = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -90,7 +93,7 @@ export function Header({ siteName, logo, mobileLogo, nav, ctaLabel, ctaUrl }: Pr
                       href={item.url}
                       newTab={item.newTab}
                       className="top"
-                      aria-current={isActive(path, item.url) ? "page" : undefined}
+                      aria-current={isItemActive(path, item) ? "page" : undefined}
                       aria-expanded={item.children.length ? open : undefined}
                     >
                       {item.label}
@@ -180,7 +183,7 @@ function MobileItem({ item, path, onNavigate }: { item: NavNode; path: string; o
           href={item.url}
           newTab={item.newTab}
           onClick={onNavigate}
-          aria-current={isActive(path, item.url) ? "page" : undefined}
+          aria-current={isItemActive(path, item) ? "page" : undefined}
           className="serif flex-1 py-3.5 text-[22px] aria-[current=page]:text-gold-deep"
         >
           {item.label}

@@ -25,7 +25,7 @@ async function withinLimits(name: string, email: string) {
 }
 
 export async function sendEnquiry(_: FormState, form: FormData): Promise<FormState> {
-  const values = read(form, ["name", "company", "email", "phone", "productInterest", "quantity", "message"]);
+  const values = read(form, ["name", "company", "email", "phone", "city", "interest", "productInterest", "message"]);
   const parsed = enquirySchema.safeParse(values);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
   // Honeypot: people never see this field. Answer as if it worked so bots learn nothing.

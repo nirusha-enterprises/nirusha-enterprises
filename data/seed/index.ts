@@ -11,6 +11,7 @@ import { storage } from "../../lib/storage";
 import { processImage } from "../../lib/storage/images";
 import * as seed from "./content";
 import { applyRedesign } from "./redesign";
+import { applyWebsiteContent } from "./website-content";
 
 /** Creates a record through the same validation as the admin panel and publishes it. */
 async function add(key: string, data: Record<string, unknown>, extra: Record<string, unknown> = {}) {
@@ -108,6 +109,7 @@ async function main() {
     }
   console.log("Content created and published.");
   await applyRedesign();
+  await applyWebsiteContent({ force: true });
 }
 
 main().finally(() => prisma.$disconnect());

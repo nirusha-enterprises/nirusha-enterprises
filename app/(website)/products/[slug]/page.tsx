@@ -48,12 +48,15 @@ export default async function ProductPage({ params }: Props) {
           <Reveal><ProductGallery images={images} name={product.name} /></Reveal>
           <Reveal delay={0.1}>
             <h1 className="serif text-[clamp(34px,4vw,52px)] leading-tight">{product.name}</h1>
-            {product.shortDescription && <p className="mt-2 text-xl text-gold-deep">{product.shortDescription}</p>}
+            {(product.headline || product.shortDescription) && <p className="mt-2 text-xl text-gold-deep">{product.headline || product.shortDescription}</p>}
             <RichText html={product.description} className="mt-6 text-[17px] leading-relaxed" />
             {product.features.length > 0 && (
-              <ul className="mt-7 space-y-2.5">
-                {product.features.map((f) => <li key={f} className="flex gap-3"><Check aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-deep" />{f}</li>)}
-              </ul>
+              <>
+                <h2 className="mt-8 text-sm font-semibold tracking-[0.12em]">WHY BUSINESSES CHOOSE THEM</h2>
+                <ul className="mt-4 space-y-2.5">
+                  {product.features.map((f) => <li key={f} className="flex gap-3"><Check aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-deep" />{f}</li>)}
+                </ul>
+              </>
             )}
             {product.specifications.length > 0 && (
               <div className="mt-8">
@@ -65,7 +68,7 @@ export default async function ProductPage({ params }: Props) {
                 </dl>
               </div>
             )}
-            <Link href={`/contact?product=${product.slug}`} className="btn btn-gold btn-md mt-9">Request a Quote <ArrowRight aria-hidden /></Link>
+            <Link href={`/get-a-quote?product=${product.slug}`} className="btn btn-gold btn-md mt-9">Request a Quote <ArrowRight aria-hidden /></Link>
           </Reveal>
         </div>
         {others.length > 0 && (

@@ -163,8 +163,12 @@ async function main() {
     await edit("sections", "Products", ["eyebrow", "heading", "description"]);
     await edit("sections", "Why Nirusha", ["eyebrow", "heading", "description"]);
     await edit("sections", "Industries we serve", ["eyebrow", "heading", "description"]);
+    // Switched off by default; the strip has to be visible to check its labels.
+    await open("sections", "Trust indicators");
+    await admin.check("#f-enabled");
+    await publish();
     for (const t of ["Premium Quality", "On-Time Delivery", "Trusted by Businesses", "Dedicated Support"]) await edit("trust", t, ["label"]);
-    for (const t of ["Consistent Quality", "Reliable Supply", "Competitive Pricing", "Long-Term Partnership"]) await edit("benefits", t, ["label"]);
+    for (const t of ["CONSISTENCY THAT COUNTS", "SUPPLY YOU CAN COUNT ON", "PRICING WITHOUT SURPRISES", "ONE PARTNER. EVERYDAY ESSENTIALS."]) await edit("benefits", t, ["label", "description"]);
     await visit();
     await expectText(...texts);
     return `${texts.length} texts`;
@@ -282,7 +286,7 @@ async function main() {
     await admin.click("button:has-text('Publish changes')");
     await admin.locator("[data-toast]", { hasText: "change(s) published" }).waitFor();
     await visit();
-    const names = (await site.locator(".ind-grid li").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
+    const names = (await site.locator(".ind-grid .label").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
     assert(names.length === 7 && names[5] === "QA Fitness Studios", `Industries: ${names.join(" | ")}`);
     await open("industries");
     await rowAction("Archive QA Fitness Studios", "Archive");
@@ -374,7 +378,7 @@ async function main() {
 
   await test(14, "Save a draft without changing the public site", async () => {
     await open("products", "Napkins");
-    await fill("shortDescription", "QA secret draft");
+    await fill("headline", "QA secret draft");
     await press("Save draft");
     for (const path of ["/", "/products", "/products/napkins"]) {
       await visit(path);
@@ -410,13 +414,13 @@ async function main() {
     await site.reload();
     await expectText("QA secret draft");
     await admin.reload({ waitUntil: "networkidle" });
-    assert((await admin.inputValue("#f-shortDescription")) === "QA secret draft", "The admin form lost the change");
-    // Restoring a version brings the earlier text back as a draft only.
+    assert((await admin.inputValue("#f-headline")) === "QA secret draft", "The admin form lost the change");
+    // Restoring a version brings the earlier text back as a draft only. The first version is from before the headline existed.
     await admin.click("summary:has-text('Version history')");
     await admin.locator("details li button:has-text('Restore')").last().click();
     await admin.click("dialog button:has-text('Restore')");
     await admin.locator("[data-toast]", { hasText: "Version loaded" }).waitFor();
-    await admin.waitForFunction(() => document.querySelector<HTMLInputElement>("#f-shortDescription")?.value === "Perfect for Service");
+    await admin.waitForFunction(() => document.querySelector<HTMLInputElement>("#f-shortDescription")?.value === "Perfect for Service" && document.querySelector<HTMLInputElement>("#f-headline")?.value === "");
     await press("Publish");
     return "including version restore";
   });
@@ -484,19 +488,23 @@ async function main() {
   });
 
   await test(20, "Enquiries are saved and only visible to authorised admins", async () => {
-    await visit("/contact");
-    await site.click("button:has-text('Send enquiry')");
+    await visit("/contact?interest=samples&product=napkins");
+    assert((await site.inputValue("#f-interest")) === "Product Samples", "The link did not preselect the interest");
+    await site.click("button:has-text('Submit enquiry')");
     await site.locator(".err:not(:empty)").first().waitFor();
     await site.fill("#f-name", "QA Visitor");
     await site.fill("#f-email", `visitor-${randomBytes(3).toString("hex")}@example.test`);
+    await site.fill("#f-city", "QA City");
+    await site.selectOption("#f-interest", "Distributor Partnership");
     await site.fill("#f-message", "=HYPERLINK(1) please send a quote for napkins.");
-    await site.click("button:has-text('Send enquiry')");
+    await site.click("button:has-text('Submit enquiry')");
     await site.getByText("Thank you", { exact: true }).waitFor();
     const sales = await signIn("sales");
     const page = await sales.newPage();
     await page.goto(`${BASE}/admin/enquiries?q=QA+Visitor&status=NEW`);
     await page.click("main a:has-text('QA Visitor')");
     await page.getByText("please send a quote for napkins").waitFor();
+    for (const t of ["QA City", "Distributor Partnership", "Napkins"]) await page.getByText(t, { exact: true }).waitFor();
     await page.selectOption("header select", "CONTACTED");
     await page.locator("[data-toast=ok]").waitFor();
     await page.fill("#note", "QA note");
@@ -505,7 +513,7 @@ async function main() {
     await page.reload();
     assert((await page.inputValue("header select")) === "CONTACTED", "The status was not stored");
     const csv = await (await sales.request.get(`${BASE}/api/admin/export?type=enquiries&status=CONTACTED`)).text();
-    assert(csv.includes("QA Visitor") && csv.includes(`"'=HYPERLINK`), "The CSV is incomplete or contains a live formula");
+    assert(csv.includes("QA Visitor") && csv.includes('"QA City","Distributor Partnership","Napkins"') && csv.includes(`"'=HYPERLINK`), "The CSV is incomplete or contains a live formula");
     await page.goto(`${BASE}/admin/products`);
     await page.waitForURL("**/admin/dashboard**", { timeout: 5000 }).catch(() => { throw new Error("Sales can open the product editor"); });
     await sales.close();
@@ -576,7 +584,7 @@ async function main() {
     }
     return WIDTHS.join(", ");
   });
-  const PAGES = ["/", "/about", "/products", "/products/toilet-rolls", "/products/category/washroom", "/products/favorites", "/industries", "/industries/hotels-hospitality", "/partner-with-us", "/faq", "/contact", "/privacy-policy", "/sitemap"];
+  const PAGES = ["/", "/about", "/products", "/products/toilet-rolls", "/products/category/washroom", "/products/favorites", "/industries", "/industries/hotels-hospitality", "/our-story", "/mission-vision", "/partner-with-us", "/bulk-business-orders", "/become-a-distributor", "/blogs", "/blogs/how-to-choose-the-right-paper-hand-towels", "/faq", "/contact", "/get-a-quote", "/privacy-policy", "/sitemap"];
   await test(24, "Desktop and mobile images render", async () => {
     let n = 0;
     for (const w of [1440, 390])
@@ -621,7 +629,7 @@ async function main() {
     await site.click("button[aria-label='Open menu']");
     await site.locator("nav[aria-label=Mobile] a:has-text('FAQ')").click();
     await site.waitForURL("**/faq");
-    const question = site.locator("button[aria-expanded]").filter({ hasText: "How do I request a quote" });
+    const question = site.locator("button[aria-expanded]").filter({ hasText: "Can I request samples" });
     const was = await question.getAttribute("aria-expanded");
     await question.click();
     assert((await question.getAttribute("aria-expanded")) !== was, "The FAQ does not open");

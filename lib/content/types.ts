@@ -19,6 +19,9 @@ export type Product = Row & Seo & {
   slug: string;
   categoryId: string | null;
   shortDescription: string;
+  summary: string;
+  ctaLabel: string;
+  headline: string;
   description: string;
   mainImage: Media | null;
   images: Media[];
@@ -32,6 +35,9 @@ export type Industry = Row & Seo & {
   icon: IconName;
   image: Media | null;
   shortDescription: string;
+  headline: string;
+  ctaLabel: string;
+  ctaUrl: string;
   description: string;
   detailPage: boolean;
 };
@@ -59,7 +65,7 @@ export type Banner = Row & {
   endAt: string | null;
 };
 export type Section = Row & {
-  type: "HERO" | "TRUST" | "PRODUCTS" | "WHY" | "INDUSTRIES" | "CTA" | "PROMOTIONS" | "TESTIMONIALS" | "ABOUT";
+  type: "HERO" | "TRUST" | "PRODUCTS" | "WHY" | "INDUSTRIES" | "CTA" | "PROMOTIONS" | "TESTIMONIALS" | "ABOUT" | "PROCESS";
   enabled: boolean;
   background: "default" | "ivory" | "cream" | "white";
   eyebrow: string;
@@ -82,7 +88,11 @@ export type Page = Row & {
   image: Media | null;
   ctaLabel: string;
   ctaUrl: string;
+  secondaryCtaLabel: string;
+  secondaryCtaUrl: string;
 };
+export type Step = Row & { group: string; title: string; text: string };
+export type Post = Row & Omit<Seo, "ogImage"> & { title: string; slug: string; excerpt: string; body: string; image: Media | null };
 export type Trust = Row & { label: string; icon: IconName };
 export type Benefit = Row & { label: string; icon: IconName; description: string };
 export type Testimonial = Row & { name: string; company: string; quote: string; image: Media | null };

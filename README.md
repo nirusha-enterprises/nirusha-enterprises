@@ -46,6 +46,8 @@ Hosts that limit request size (Vercel: about 4.5 MB) also limit image uploads be
 
 Databases set up before the December 2026 homepage design need its content once: `npm run content:redesign` (adds the About section and its images, switches the hero to light text, fills in the Testimonials heading). It is safe to run again, and it leaves unpublished drafts alone. New databases get it from `npm run db:seed`.
 
+The website copy from the "Nirusha Enterprises Website Content" document needs its own step on a database that already exists. In this order: `npm run db:migrate`, deploy the new code, then `npm run content:website`. Do not run the content step before the new code is live: the old code cannot read the new homepage section type. It replaces the published copy it covers (earlier versions stay in version history), then does nothing on later runs; `-- --force` writes the document copy again. New databases get it from `npm run db:seed`.
+
 ## Testing
 
 ```bash
