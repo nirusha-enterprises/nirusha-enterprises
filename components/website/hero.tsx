@@ -57,7 +57,7 @@ export function Hero({ banners }: { banners: Banner[] }) {
         variants={{ show: { transition: { staggerChildren: 0.09, delayChildren: 0.08 } } }}
       >
         {b.eyebrow && <m.p data-reveal="" variants={item} className="eyebrow">{b.eyebrow}</m.p>}
-        <Title data-reveal="" variants={item} className="h1 serif"><HeadingText text={b.title} highlight={b.highlight} /></Title>
+        <Title data-reveal="" variants={item} className={`h1 serif ${b.title.replace(/\s+/g, " ").length > 40 ? "long" : ""}`}><HeadingText text={b.title} highlight={b.highlight} /></Title>
         {b.subtitle && <m.p data-reveal="" variants={item} className="sub">{b.subtitle}</m.p>}
         {b.description && <m.p data-reveal="" variants={item} className="desc">{b.description}</m.p>}
         {((b.ctaLabel && b.ctaUrl) || (b.secondaryCtaLabel && b.secondaryCtaUrl)) && (

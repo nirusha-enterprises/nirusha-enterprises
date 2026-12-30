@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/website/hero";
-import { AboutSection, CtaSection, IndustriesSection, ProductsSection, PromotionsSection, TestimonialsSection, TrustSection, WhySection } from "@/components/website/sections";
+import { AboutSection, CtaSection, IndustriesSection, ProcessSection, ProductsSection, PromotionsSection, TestimonialsSection, TrustSection, WhySection } from "@/components/website/sections";
 import {
-  getBanners, getBenefits, getFooter, getIndustries, getProducts, getSections, getSite, getTestimonials, getTrust,
+  getBanners, getBenefits, getFooter, getIndustries, getPageBanners, getProducts, getSections, getSite, getSteps, getTestimonials, getTrust,
 } from "@/lib/content/public";
 import type { Section } from "@/lib/content/types";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
@@ -13,9 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [sections, hero, cta, promos, trust, products, benefits, industries, testimonials, site, footer] = await Promise.all([
-    getSections(), getBanners("HERO"), getBanners("FINAL_CTA"), getBanners("SEASONAL", "PROMOTIONAL"), getTrust(), getProducts(),
-    getBenefits(), getIndustries(), getTestimonials(), getSite(), getFooter(),
+  const [sections, hero, cta, promos, trust, products, benefits, industries, testimonials, steps, site, footer] = await Promise.all([
+    getSections(), getBanners("HERO"), getPageBanners("home", "FINAL_CTA"), getPageBanners("home", "SEASONAL", "PROMOTIONAL"), getTrust(), getProducts(),
+    getBenefits(), getIndustries(), getTestimonials(), getSteps("home"), getSite(), getFooter(),
   ]);
 
   const render = (s: Section) => {
@@ -25,6 +25,7 @@ export default async function HomePage() {
       case "PRODUCTS": return <ProductsSection key={s.id} section={s} products={products} linkLabel={site?.viewDetailsLabel || "View Details"} />;
       case "WHY": return <WhySection key={s.id} section={s} benefits={benefits} />;
       case "INDUSTRIES": return <IndustriesSection key={s.id} section={s} industries={industries} />;
+      case "PROCESS": return <ProcessSection key={s.id} section={s} steps={steps} />;
       case "CTA": return cta.length > 0 && <CtaSection key={s.id} section={s} banner={cta[0]} />;
       case "PROMOTIONS": return <PromotionsSection key={s.id} banners={promos} />;
       case "TESTIMONIALS": return <TestimonialsSection key={s.id} section={s} items={testimonials} />;

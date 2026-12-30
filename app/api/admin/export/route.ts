@@ -20,8 +20,8 @@ export async function GET(request: Request) {
       const user = await authorize("enquiries.manage");
       const rows = await prisma.contactEnquiry.findMany({ where: enquiryWhere(query), orderBy: { createdAt: "desc" } });
       body = csv(
-        ["Received", "Status", "Name", "Company", "Email", "Phone", "Product interest", "Quantity", "Message"],
-        rows.map((r) => [r.createdAt, r.status satisfies EnquiryStatus, r.name, r.company, r.email, r.phone, r.productInterest, r.quantity, r.message]),
+        ["Received", "Status", "Name", "Company", "Email", "Phone", "City", "Interested in", "Product", "Quantity", "Message"],
+        rows.map((r) => [r.createdAt, r.status satisfies EnquiryStatus, r.name, r.company, r.email, r.phone, r.city, r.interest, r.productInterest, r.quantity, r.message]),
       );
       await audit(user, "enquiries.export", "", `${rows.length} rows`);
     } else if (query.type === "newsletter") {

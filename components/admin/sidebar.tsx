@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Award, BookOpen, CircleHelp, ExternalLink, FileText, FolderTree, Home, Images, Inbox, KeyRound, LayoutDashboard, Link2, LogOut, Mail,
+  Award, BookOpen, CircleHelp, ListOrdered, Newspaper, ExternalLink, FileText, FolderTree, Home, Images, Inbox, KeyRound, LayoutDashboard, Link2, LogOut, Mail,
   Menu, MonitorPlay, Package, PanelBottom, Quote, ScrollText, Search, Settings, Star, Factory, Users, X, type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -24,6 +24,8 @@ const groups = (about: string, why: string): Group[] => [
       { label: "About Us", href: about, icon: BookOpen, permission: "content.edit", exact: true },
       { label: "Why Nirusha", href: why, icon: Star, permission: "content.edit", exact: true },
       { label: "Benefits & Trust Indicators", href: "/admin/trust", icon: Award, permission: "content.edit", also: ["/admin/benefits"] },
+      { label: "Steps & Partner Benefits", href: "/admin/steps", icon: ListOrdered, permission: "content.edit" },
+      { label: "Blogs", href: "/admin/posts", icon: Newspaper, permission: "content.edit" },
       { label: "Testimonials", href: "/admin/testimonials", icon: Quote, permission: "content.edit" },
       { label: "FAQ Management", href: "/admin/faqs", icon: CircleHelp, permission: "content.edit" },
     ],

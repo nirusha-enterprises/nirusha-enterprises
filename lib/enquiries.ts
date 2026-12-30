@@ -21,7 +21,7 @@ export function enquiryWhere(q: { q?: string; status?: string; from?: string; to
     ...(ENQUIRY_STATUSES.some((s) => s.value === q.status) ? { status: q.status as EnquiryStatus } : {}),
     ...(day(q.from) || day(q.to) ? { createdAt: { gte: day(q.from), lte: day(q.to, true) } } : {}),
     ...(contains
-      ? { OR: [{ name: contains }, { company: contains }, { email: contains }, { phone: contains }, { productInterest: contains }, { message: contains }] }
+      ? { OR: [{ name: contains }, { company: contains }, { email: contains }, { phone: contains }, { city: contains }, { interest: contains }, { productInterest: contains }, { message: contains }] }
       : {}),
   };
 }

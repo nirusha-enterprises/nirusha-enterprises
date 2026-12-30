@@ -5,6 +5,7 @@ import type { Product } from "@/lib/content/types";
 
 export function ProductCard({ product, linkLabel, sizes }: { product: Product; linkLabel: string; sizes: string }) {
   const { mainImage } = product;
+  const label = product.ctaLabel || linkLabel;
   return (
     <article className="card">
       <div className="pic">
@@ -20,9 +21,10 @@ export function ProductCard({ product, linkLabel, sizes }: { product: Product; l
       <div className="body">
         <h3 className="serif">{product.name}</h3>
         {product.shortDescription && <p className="tag">{product.shortDescription}</p>}
-        <span className="arrow-link" aria-hidden>{linkLabel} <ArrowRight /></span>
+        {product.summary && <p className="sum">{product.summary}</p>}
+        <span className="arrow-link" aria-hidden>{label} <ArrowRight /></span>
       </div>
-      <Link href={`/products/${product.slug}`} className="cover" aria-label={`${linkLabel}: ${product.name}`} />
+      <Link href={`/products/${product.slug}`} className="cover" aria-label={label.includes(product.name) ? label : `${label}: ${product.name}`} />
     </article>
   );
 }

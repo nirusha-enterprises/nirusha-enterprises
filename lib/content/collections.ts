@@ -63,13 +63,30 @@ export const PAGE_OPTIONS = [
   { value: "products", label: "Products" },
   { value: "industries", label: "Industries" },
   { value: "partner-with-us", label: "Partner With Us" },
+  { value: "blogs", label: "Blogs" },
   { value: "faq", label: "FAQ" },
   { value: "contact", label: "Contact" },
+  { value: "get-a-quote", label: "Get a Quote" },
 ];
 
 export const SYSTEM_PAGES = [
-  "home", "about", "products", "industries", "partner-with-us", "faq", "contact",
+  "home", "about", "products", "industries", "partner-with-us", "blogs", "faq", "contact", "get-a-quote",
+  "our-story", "mission-vision", "quality-promise", "our-journey",
+  "bulk-business-orders", "become-a-distributor", "request-a-catalogue",
   "shipping-info", "returns", "privacy-policy", "terms-of-use",
+];
+
+/** Pages that belong to a main page: linked from it, and shown below it in the breadcrumb. */
+export const SUBPAGES: Record<string, string[]> = {
+  about: ["our-story", "mission-vision", "quality-promise", "our-journey"],
+  "partner-with-us": ["bulk-business-orders", "become-a-distributor", "request-a-catalogue"],
+};
+
+/** Where a group of steps appears. Groups with a page are shown on that page, below its text. */
+export const STEP_GROUPS: { value: string; label: string; page?: string; heading?: string; numbered: boolean }[] = [
+  { value: "home", label: "Homepage: how we work", numbered: true },
+  { value: "bulk", label: "Bulk & Business Orders: how it works", page: "bulk-business-orders", heading: "HOW IT WORKS", numbered: true },
+  { value: "distributor", label: "Become a Distributor: benefits", page: "become-a-distributor", heading: "WHY PARTNER WITH NIRUSHA?", numbered: false },
 ];
 
 export const COLLECTIONS: Record<string, Collection> = {
@@ -84,6 +101,9 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "slug", type: "slug", label: "URL slug", required: true, help: "Appears in the address: /products/your-slug" },
       { name: "categoryId", type: "relation", relation: "categories", label: "Category" },
       { name: "shortDescription", type: "text", label: "Short description", max: 160, help: "The line under the name on product cards." },
+      { name: "summary", type: "textarea", label: "Card text", max: 300, help: "Shown on product cards below the short description." },
+      { name: "ctaLabel", type: "text", label: "Card link label", max: 40, help: "Leave empty to use the shared label from Website Settings." },
+      { name: "headline", type: "text", label: "Page headline", max: 160, help: "Shown under the name on the product page and the Products page. Uses the short description when empty." },
       { name: "description", type: "richtext", label: "Full description" },
       { name: "mainImageId", type: "image", label: "Main image", help: "Used on cards. A wide image (about 12:5) fits best." },
       { name: "images", type: "gallery", label: "Gallery images", help: "Shown on the product page, in this order." },
@@ -119,7 +139,10 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "icon", type: "icon", label: "Icon", default: "building-2" },
       { name: "imageId", type: "image", label: "Image", help: "A dark overlay is added automatically so the label stays readable." },
       { name: "shortDescription", type: "textarea", label: "Short description", max: 300 },
+      { name: "headline", type: "text", label: "Page headline", max: 160, help: "The large heading on this industry’s page. Uses the name when empty." },
       { name: "description", type: "richtext", label: "Page content" },
+      { name: "ctaLabel", type: "text", label: "Button label", max: 40, help: "“Request a Quote” when empty." },
+      { name: "ctaUrl", type: "url", label: "Button link" },
       { name: "detailPage", type: "boolean", label: "Give this industry its own page", default: true },
       order,
       ...seoFields,
@@ -136,13 +159,13 @@ export const COLLECTIONS: Record<string, Collection> = {
         name: "placement", type: "select", label: "Where it appears", required: true, default: "PROMOTIONAL",
         options: [
           { value: "HERO", label: "Homepage hero (several = slides)" },
-          { value: "FINAL_CTA", label: "Homepage final call-to-action" },
-          { value: "PROMOTIONAL", label: "Homepage promotional banner" },
+          { value: "FINAL_CTA", label: "Final call-to-action" },
+          { value: "PROMOTIONAL", label: "Promotional banner" },
           { value: "SEASONAL", label: "Homepage seasonal banner" },
           { value: "SECTION", label: "Header of an inner page" },
         ],
       },
-      { name: "pageKey", type: "select", label: "Page", options: PAGE_OPTIONS, when: { field: "placement", in: ["SECTION"] } },
+      { name: "pageKey", type: "select", label: "Page", options: PAGE_OPTIONS, when: { field: "placement", in: ["SECTION", "FINAL_CTA", "PROMOTIONAL"] }, help: "Final call-to-action: Home, Products, Industries and FAQ. Promotional banner: Home and Products. — means the homepage." },
       { name: "eyebrow", type: "text", label: "Eyebrow text", max: 80, help: "The small label above the title." },
       { name: "title", type: "textarea", label: "Title", max: 160, help: "Press Enter for a line break." },
       { name: "highlight", type: "text", label: "Gold highlight", max: 80, help: highlightHelp },
@@ -188,20 +211,20 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "enabled", type: "boolean", label: "Show this section", default: true },
       {
         name: "type", type: "select", label: "Section type", required: true, locked: true,
-        options: ["HERO", "TRUST", "PRODUCTS", "WHY", "INDUSTRIES", "CTA", "PROMOTIONS", "TESTIMONIALS", "ABOUT"].map((v) => ({ value: v, label: v })),
+        options: ["HERO", "TRUST", "PRODUCTS", "WHY", "INDUSTRIES", "CTA", "PROMOTIONS", "TESTIMONIALS", "ABOUT", "PROCESS"].map((v) => ({ value: v, label: v })),
       },
       { name: "name", type: "text", label: "Internal name", required: true, max: 80 },
-      { name: "eyebrow", type: "text", label: "Eyebrow text", max: 80, when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "TESTIMONIALS", "ABOUT"] } },
-      { name: "heading", type: "textarea", label: "Heading", max: 160, help: "Press Enter for a line break.", when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "TESTIMONIALS", "ABOUT"] } },
-      { name: "highlight", type: "text", label: "Gold highlight", max: 80, help: highlightHelp, when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "TESTIMONIALS", "ABOUT"] } },
-      { name: "description", type: "textarea", label: "Description", max: 400, when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "TESTIMONIALS", "ABOUT"] } },
-      { name: "ctaLabel", type: "text", label: "Link / button label", max: 40, when: { field: "type", in: ["PRODUCTS", "WHY", "ABOUT"] } },
-      { name: "ctaUrl", type: "url", label: "Link / button address", when: { field: "type", in: ["PRODUCTS", "WHY", "ABOUT"] } },
+      { name: "eyebrow", type: "text", label: "Eyebrow text", max: 80, when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "TESTIMONIALS", "ABOUT", "PROCESS"] } },
+      { name: "heading", type: "textarea", label: "Heading", max: 160, help: "Press Enter for a line break.", when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "TESTIMONIALS", "ABOUT", "PROCESS"] } },
+      { name: "highlight", type: "text", label: "Gold highlight", max: 80, help: highlightHelp, when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "TESTIMONIALS", "ABOUT", "PROCESS"] } },
+      { name: "description", type: "textarea", label: "Description", max: 400, when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "TESTIMONIALS", "ABOUT", "PROCESS"] } },
+      { name: "ctaLabel", type: "text", label: "Link / button label", max: 40, when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "ABOUT"] } },
+      { name: "ctaUrl", type: "url", label: "Link / button address", when: { field: "type", in: ["PRODUCTS", "WHY", "INDUSTRIES", "ABOUT"] } },
       { name: "imageId", type: "image", label: "Photo", when: { field: "type", in: ["ABOUT", "TESTIMONIALS"] }, help: "About: the photo on the left. Testimonials: the decoration on the right." },
       { name: "decorImageId", type: "image", label: "Botanical decoration", when: { field: "type", in: ["WHY", "CTA", "ABOUT", "TESTIMONIALS"] }, help: "About: shown at the right edge. Elsewhere: shown at the left edge." },
       {
         name: "background", type: "select", label: "Background", default: "default",
-        when: { field: "type", in: ["TRUST", "PRODUCTS", "INDUSTRIES", "TESTIMONIALS", "ABOUT"] },
+        when: { field: "type", in: ["TRUST", "PRODUCTS", "INDUSTRIES", "TESTIMONIALS", "ABOUT", "PROCESS"] },
         options: [{ value: "default", label: "As designed" }, { value: "ivory", label: "Ivory" }, { value: "cream", label: "Cream" }, { value: "white", label: "White" }],
       },
       order,
@@ -223,7 +246,36 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "imageId", type: "image", label: "Image" },
       { name: "ctaLabel", type: "text", label: "Button label", max: 40 },
       { name: "ctaUrl", type: "url", label: "Button link" },
+      { name: "secondaryCtaLabel", type: "text", label: "Second button label", max: 40 },
+      { name: "secondaryCtaUrl", type: "url", label: "Second button link" },
       { ...order, label: "Order in this list", help: undefined },
+    ],
+  },
+  steps: {
+    key: "steps", model: "step", label: "Steps & Partner Benefits", singular: "step",
+    description: "The numbered steps on the homepage and the bulk order page, and the benefits on the distributor page.",
+    permission: "content.edit", titleField: "title", subtitleField: "group", filterField: "group",
+    previewPath: (d) => `/${STEP_GROUPS.find((g) => g.value === d.group)?.page ?? ""}`,
+    fields: [
+      { name: "group", type: "select", label: "Where it appears", required: true, default: "home", options: STEP_GROUPS.map(({ value, label }) => ({ value, label })) },
+      { name: "title", type: "text", label: "Title", required: true, max: 120 },
+      { name: "text", type: "textarea", label: "Text", max: 400 },
+      order,
+    ],
+  },
+  posts: {
+    key: "posts", model: "blogPost", label: "Blogs", singular: "blog post",
+    description: "Articles on the Blogs page.",
+    permission: "content.edit", titleField: "title", subtitleField: "slug", imageField: "imageId", slugField: "slug",
+    previewPath: (d) => `/blogs/${d.slug}`,
+    fields: [
+      { name: "title", type: "text", label: "Title", required: true, max: 160 },
+      { name: "slug", type: "slug", label: "URL slug", required: true, help: "Appears in the address: /blogs/your-slug" },
+      { name: "excerpt", type: "textarea", label: "Excerpt", max: 400, help: "Shown on the Blogs page." },
+      { name: "body", type: "richtext", label: "Article" },
+      { name: "imageId", type: "image", label: "Image" },
+      order,
+      ...seoFields.filter((f) => f.name !== "ogImageId"),
     ],
   },
   trust: {
@@ -243,7 +295,7 @@ export const COLLECTIONS: Record<string, Collection> = {
     fields: [
       { name: "label", type: "text", label: "Label", required: true, max: 60 },
       { name: "icon", type: "icon", label: "Icon", default: "award" },
-      { name: "description", type: "textarea", label: "Description", max: 400, help: "Shown on the About page." },
+      { name: "description", type: "textarea", label: "Description", max: 400, help: "Shown in the “Why Nirusha?” section and on the About page." },
       order,
     ],
   },
